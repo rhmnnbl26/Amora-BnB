@@ -1,0 +1,148 @@
+@startuml DFD_Level1_Amora_BnB
+
+skinparam backgroundColor #FAFAFA
+skinparam defaultFontName Arial
+skinparam defaultFontSize 10
+skinparam ArrowColor #444444
+skinparam ArrowThickness 1.2
+left to right direction
+
+' =============================================
+' ENTITAS EKSTERNAL
+' =============================================
+
+rectangle "Owner\n(Nova)" as OWNER #LightSkyBlue
+rectangle "Admin\n(Siti)" as ADMIN #LightGreen
+rectangle "Karyawan\n(Dewi)" as KARYAWAN #LightYellow
+rectangle "Pembeli" as PEMBELI #LightSalmon
+rectangle "Pemasok" as PEMASOK #Plum
+rectangle "Platform\nShopee" as SHOPEE #FFB347
+
+' =============================================
+' PROSES-PROSES UTAMA (elipse)
+' =============================================
+
+(P1\nManajemen\nPenjualan COD) as P1 #E8F4FD
+(P2\nManajemen\nPenjualan Shopee) as P2 #E8F4FD
+(P3\nProses DP &\nPelunasan) as P3 #E8F4FD
+(P4\nPembelian\nStok) as P4 #E8FDF4
+(P5\nPenyesuaian\nStok) as P5 #E8FDF4
+(P6\nPengeluaran\nOperasional) as P6 #FDF8E8
+(P7\nPembuatan\nLaporan) as P7 #F4E8FD
+(P8\nManajemen\nParameter &\nData Master) as P8 #FDE8E8
+
+' =============================================
+' DATA STORES (open-ended rectangle / == nama ==)
+' =============================================
+
+database "DS1\nData Penjualan" as DS1 #FFFDE7
+database "DS2\nData Pembayaran" as DS2 #FFFDE7
+database "DS3\nData ModelTas\n& Stok" as DS3 #E8FDE8
+database "DS4\nData Pembelian" as DS4 #E8FDF8
+database "DS5\nData Pengeluaran" as DS5 #FDE8E8
+database "DS6\nData Parameter\nBiaya" as DS6 #E8E8FD
+database "DS7\nData Pembeli\n& Pemasok" as DS7 #FDE8F8
+database "DS8\nLog Aktivitas" as DS8 #F5F5F5
+
+' =============================================
+' ALIRAN DATA — P1: PENJUALAN COD
+' =============================================
+
+KARYAWAN --> P1 : "Data pesanan COD\n(item, qty, harga, pembeli)"
+PEMBELI --> P1 : "Pesanan & Pembayaran Tunai"
+P1 --> DS1 : "Simpan data penjualan"
+P1 --> DS2 : "Catat pembayaran Lunas"
+P1 --> DS3 : "Update stok reservasi"
+P1 --> DS8 : "Log transaksi COD"
+P1 --> PEMBELI : "Konfirmasi & Struk"
+
+' =============================================
+' ALIRAN DATA — P2: PENJUALAN SHOPEE
+' =============================================
+
+KARYAWAN --> P2 : "Data pesanan Shopee\n(no. pesanan, item)"
+SHOPEE --> P2 : "No. Pesanan & Potongan\nBiaya Platform"
+P2 --> DS1 : "Simpan data penjualan Shopee"
+P2 --> DS6 : "Baca parameter biaya Shopee"
+P2 --> DS8 : "Log transaksi Shopee"
+P2 --> SHOPEE : "Konfirmasi & Update Status"
+DS6 --> P2 : "% Admin & Biaya Platform"
+
+' =============================================
+' ALIRAN DATA — P3: DP & PELUNASAN
+' =============================================
+
+KARYAWAN --> P3 : "Data DP / Pelunasan\nKonfirmasi Serah Terima"
+PEMBELI --> P3 : "Pembayaran DP / Pelunasan"
+DS1 --> P3 : "Data penjualan yg ada"
+P3 --> DS1 : "Update status penjualan\n(DP/Lunas/Diserahkan)"
+P3 --> DS2 : "Catat pembayaran baru"
+P3 --> DS3 : "Update stok fisik\n(setelah serah terima)"
+P3 --> DS8 : "Log pembayaran"
+P3 --> PEMBELI : "Bukti pembayaran"
+
+' =============================================
+' ALIRAN DATA — P4: PEMBELIAN STOK
+' =============================================
+
+ADMIN --> P4 : "Data pembelian\n(model, qty, harga beli)"
+PEMASOK --> P4 : "Barang & Faktur"
+P4 --> DS4 : "Simpan data pembelian"
+P4 --> DS3 : "Update stok fisik\n& HPP Moving Average"
+P4 --> DS7 : "Update data pemasok"
+P4 --> DS8 : "Log pembelian"
+P4 --> PEMASOK : "Order Pembelian"
+
+' =============================================
+' ALIRAN DATA — P5: PENYESUAIAN STOK
+' =============================================
+
+ADMIN --> P5 : "Data penyesuaian\n(jenis, arah, qty, alasan)"
+DS3 --> P5 : "Data stok saat ini"
+P5 --> DS3 : "Update stok fisik\n(Retur/Cacat/Opname)"
+P5 --> DS8 : "Log penyesuaian"
+P5 --> ADMIN : "Konfirmasi perubahan stok"
+
+' =============================================
+' ALIRAN DATA — P6: PENGELUARAN OPERASIONAL
+' =============================================
+
+ADMIN --> P6 : "Data pengeluaran\n(kategori, nominal, cara bayar)"
+P6 --> DS5 : "Simpan pengeluaran"
+P6 --> DS8 : "Log pengeluaran"
+P6 --> ADMIN : "Konfirmasi pencatatan"
+
+' =============================================
+' ALIRAN DATA — P7: LAPORAN
+' =============================================
+
+OWNER --> P7 : "Request laporan\n(periode, jenis)"
+ADMIN --> P7 : "Request laporan stok"
+DS1 --> P7 : "Data penjualan\n(untuk Q-11, Q-12)"
+DS2 --> P7 : "Data pembayaran\n(untuk Q-13 Kas COD)"
+DS3 --> P7 : "Data stok\n(untuk Q-04 Stok Menipis)"
+DS4 --> P7 : "Data pembelian"
+DS5 --> P7 : "Data pengeluaran\n(untuk Q-14 Laba Rugi)"
+DS6 --> P7 : "Parameter biaya"
+P7 --> OWNER : "Laporan Laba Rugi (Q-14)\nLaporan Penjualan Harian (Q-11)\nLaporan Pencairan Shopee (Q-02)\nLaporan Stok Menipis (Q-04)"
+P7 --> ADMIN : "Laporan Model Terlaris (Q-12)\nLaporan Pembelian"
+
+' =============================================
+' ALIRAN DATA — P8: PARAMETER & DATA MASTER
+' =============================================
+
+OWNER --> P8 : "Konfigurasi parameter biaya\n(% admin Shopee, estimasi packing)"
+ADMIN --> P8 : "CRUD Data Pembeli & Pemasok"
+P8 --> DS6 : "Simpan / Update parameter biaya"
+P8 --> DS7 : "Simpan / Update data\npembeli & pemasok"
+P8 --> DS8 : "Log perubahan konfigurasi"
+P8 --> OWNER : "Konfirmasi parameter aktif"
+P8 --> ADMIN : "Data master terupdate"
+
+' =============================================
+' ALIRAN DATA ANTAR PROSES / EKSTERNAL
+' =============================================
+
+SHOPEE --> P2 : "Status Pencairan Dana"
+
+@enduml

@@ -1,0 +1,69 @@
+@startuml DFD_Level0_Amora_BnB
+
+skinparam backgroundColor #FAFAFA
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam ArrowColor #333333
+skinparam ArrowThickness 1.5
+
+' =============================================
+' ENTITAS EKSTERNAL (rectangle)
+' =============================================
+
+rectangle "Owner\n(Nova)" as OWNER #LightSkyBlue
+rectangle "Admin\n(Siti)" as ADMIN #LightGreen
+rectangle "Karyawan\n(Dewi)" as KARYAWAN #LightYellow
+rectangle "Pembeli /\nPelanggan" as PELANGGAN #LightSalmon
+rectangle "Pemasok /\nSupplier" as SUPPLIER #Plum
+rectangle "Platform\nShopee" as SHOPEE #FF8C00
+
+' =============================================
+' PROSES UTAMA SISTEM (elipse/bulat)
+' =============================================
+
+(SIA Amora BnB\n[Sistem Informasi Akuntansi\nPenjualan Tas & Aksesoris]) as SISTEM #LightGray
+
+' =============================================
+' ALIRAN DATA — OWNER
+' =============================================
+
+OWNER --> SISTEM : "Konfigurasi Parameter Biaya\n(% admin, biaya platform,\nestimasi packing)"
+OWNER --> SISTEM : "Perintah Pembatalan Transaksi"
+SISTEM --> OWNER : "Laporan Laba Rugi (Q-14)\nLaporan Penjualan Harian (Q-11)\nLaporan Stok Menipis (Q-04)\nLaporan Pencairan Shopee (Q-02)"
+
+' =============================================
+' ALIRAN DATA — ADMIN
+' =============================================
+
+ADMIN --> SISTEM : "Data Pembelian Stok\n(Model Tas, Jumlah, Harga)\nData Master Pemasok & Pembeli\nData Pengeluaran Operasional\nData Penyesuaian Stok"
+SISTEM --> ADMIN : "Info Stok & HPP\nLaporan Pembelian\nLog Aktivitas"
+
+' =============================================
+' ALIRAN DATA — KARYAWAN
+' =============================================
+
+KARYAWAN --> SISTEM : "Data Penjualan COD & Shopee\n(item, harga, pembeli)\nData Pembayaran DP & Pelunasan\nKonfirmasi Penyerahan Barang"
+SISTEM --> KARYAWAN : "Info Stok Tersedia\nRingkasan Transaksi\nNotifikasi Stok Menipis"
+
+' =============================================
+' ALIRAN DATA — PELANGGAN
+' =============================================
+
+PELANGGAN --> SISTEM : "Pesanan (produk, jumlah)\nPembayaran (Tunai/Transfer/QRIS)"
+SISTEM --> PELANGGAN : "Konfirmasi Pesanan\nStruk / Bukti Transaksi\nInfo Sisa Pembayaran"
+
+' =============================================
+' ALIRAN DATA — SUPPLIER
+' =============================================
+
+SUPPLIER --> SISTEM : "Pengiriman Barang\nData Harga & Faktur Pembelian"
+SISTEM --> SUPPLIER : "Order / Pemesanan Barang"
+
+' =============================================
+' ALIRAN DATA — SHOPEE
+' =============================================
+
+SHOPEE --> SISTEM : "Nomor Pesanan Shopee\nStatus Pencairan Dana\nPotongan Biaya Platform & Admin"
+SISTEM --> SHOPEE : "Konfirmasi Penerimaan\nData Penjualan Shopee"
+
+@enduml

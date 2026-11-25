@@ -1,0 +1,360 @@
+@startuml ERD_Amora_BnB_Chen
+
+skinparam backgroundColor #FAFAFA
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+
+' =============================================
+' ENTITAS UTAMA (rectangle)
+' =============================================
+
+rectangle "USER" as USER #LightSkyBlue
+rectangle "MODEL TAS" as MODELTAS #LightGreen
+rectangle "PEMBELI" as PEMBELI #LightGoldenRodYellow
+rectangle "PEMASOK" as PEMASOK #LightSalmon
+rectangle "PENJUALAN" as PENJUALAN #Plum
+rectangle "PEMBELIAN" as PEMBELIAN #PeachPuff
+rectangle "PEMBAYARAN" as PEMBAYARAN #LightCyan
+rectangle "PENYESUAIAN STOK" as PENYESUAIAN #MistyRose
+rectangle "PENGELUARAN" as PENGELUARAN #LavenderBlush
+rectangle "PARAMETER BIAYA" as PARAMETER #Honeydew
+rectangle "LOG AKTIVITAS" as LOG #Gainsboro
+
+' WEAK ENTITY (double rectangle / stereotype <<weak>>)
+rectangle "<<weak>>\nDETAIL PENJUALAN" as DETAILPENJUALAN #E8D5FF
+rectangle "<<weak>>\nDETAIL PEMBELIAN" as DETAILPEMBELIAN #FFE4C4
+
+' =============================================
+' RELATIONSHIP DIAMONDS
+' =============================================
+
+diamond "melakukan" as R_MELAKUKAN
+diamond "mencatat" as R_MENCATAT
+diamond "membeli\ndari" as R_MEMBELI
+diamond "menerima" as R_MENERIMA
+diamond "memiliki\ndetail" as R_MEMILIKI_D_JUAL
+diamond "memuat" as R_MEMUAT_D_BELI
+diamond "menyuplai" as R_MENYUPLAI
+diamond "tercatat\npada" as R_TERCATAT_JUAL
+diamond "tercatat\npada" as R_TERCATAT_BELI
+diamond "mengalami" as R_MENGALAMI
+diamond "dikonfigurasi\noleh" as R_PARAMETER
+diamond "diatur\noleh" as R_LOG
+
+' =============================================
+' ATRIBUT — USER
+' =============================================
+
+ellipse "<<PK>>\nid" as U_id
+ellipse "name" as U_name
+ellipse "username" as U_username
+ellipse "role" as U_role
+ellipse "avatar" as U_avatar
+
+U_id -- USER
+U_name -- USER
+U_username -- USER
+U_role -- USER
+U_avatar -- USER
+
+' =============================================
+' ATRIBUT — MODEL TAS
+' =============================================
+
+ellipse "<<PK>>\nid" as MT_id
+ellipse "kode" as MT_kode
+ellipse "nama" as MT_nama
+ellipse "kategori" as MT_kategori
+ellipse "warna" as MT_warna
+ellipse "hargaJualSaran" as MT_harga
+ellipse "hppRataRata" as MT_hpp
+ellipse "stokFisik" as MT_fisik
+ellipse "stokReservasi" as MT_reservasi
+ellipse "stokTersedia\n(derived)" as MT_tersedia
+ellipse "stokMinimum" as MT_minimum
+
+MT_id -- MODELTAS
+MT_kode -- MODELTAS
+MT_nama -- MODELTAS
+MT_kategori -- MODELTAS
+MT_warna -- MODELTAS
+MT_harga -- MODELTAS
+MT_hpp -- MODELTAS
+MT_fisik -- MODELTAS
+MT_reservasi -- MODELTAS
+MT_tersedia -- MODELTAS
+MT_minimum -- MODELTAS
+
+' =============================================
+' ATRIBUT — PEMBELI
+' =============================================
+
+ellipse "<<PK>>\nid" as PB_id
+ellipse "kode" as PB_kode
+ellipse "nama" as PB_nama
+ellipse "telepon" as PB_telp
+ellipse "alamat" as PB_alamat
+
+PB_id -- PEMBELI
+PB_kode -- PEMBELI
+PB_nama -- PEMBELI
+PB_telp -- PEMBELI
+PB_alamat -- PEMBELI
+
+' =============================================
+' ATRIBUT — PEMASOK
+' =============================================
+
+ellipse "<<PK>>\nid" as PM_id
+ellipse "kode" as PM_kode
+ellipse "nama" as PM_nama
+ellipse "telepon" as PM_telp
+ellipse "alamat" as PM_alamat
+ellipse "kontakPerson" as PM_kontak
+
+PM_id -- PEMASOK
+PM_kode -- PEMASOK
+PM_nama -- PEMASOK
+PM_telp -- PEMASOK
+PM_alamat -- PEMASOK
+PM_kontak -- PEMASOK
+
+' =============================================
+' ATRIBUT — PENJUALAN
+' =============================================
+
+ellipse "<<PK>>\nid" as PJ_id
+ellipse "nomorTransaksi" as PJ_nomor
+ellipse "saluran\n(COD/Shopee)" as PJ_saluran
+ellipse "tanggal" as PJ_tanggal
+ellipse "totalBruto" as PJ_bruto
+ellipse "totalNeto" as PJ_neto
+ellipse "totalTerbayar" as PJ_terbayar
+ellipse "sisaPembayaran" as PJ_sisa
+ellipse "biayaAdminShopee" as PJ_admin
+ellipse "biayaPlatformShopee" as PJ_platform
+ellipse "estimasiBiayaPacking" as PJ_packing
+ellipse "statusPenjualan\n(Lunas/DP/Batal)" as PJ_status
+ellipse "statusPenyerahan" as PJ_penyerahan
+ellipse "statusPencairan" as PJ_pencairan
+ellipse "nomorPesananShopee" as PJ_shopee
+
+PJ_id -- PENJUALAN
+PJ_nomor -- PENJUALAN
+PJ_saluran -- PENJUALAN
+PJ_tanggal -- PENJUALAN
+PJ_bruto -- PENJUALAN
+PJ_neto -- PENJUALAN
+PJ_terbayar -- PENJUALAN
+PJ_sisa -- PENJUALAN
+PJ_admin -- PENJUALAN
+PJ_platform -- PENJUALAN
+PJ_packing -- PENJUALAN
+PJ_status -- PENJUALAN
+PJ_penyerahan -- PENJUALAN
+PJ_pencairan -- PENJUALAN
+PJ_shopee -- PENJUALAN
+
+' =============================================
+' ATRIBUT — DETAIL PENJUALAN (Weak Entity)
+' =============================================
+
+ellipse "<<PFK>>\npenjualanId" as DJ_pjId
+ellipse "<<PFK>>\nmodelId" as DJ_mdId
+ellipse "modelNama" as DJ_nama
+ellipse "warna" as DJ_warna
+ellipse "kuantitas" as DJ_qty
+ellipse "hargaSatuan" as DJ_harga
+ellipse "subtotal" as DJ_subtotal
+ellipse "hppTercatat" as DJ_hpp
+
+DJ_pjId -- DETAILPENJUALAN
+DJ_mdId -- DETAILPENJUALAN
+DJ_nama -- DETAILPENJUALAN
+DJ_warna -- DETAILPENJUALAN
+DJ_qty -- DETAILPENJUALAN
+DJ_harga -- DETAILPENJUALAN
+DJ_subtotal -- DETAILPENJUALAN
+DJ_hpp -- DETAILPENJUALAN
+
+' =============================================
+' ATRIBUT — PEMBAYARAN
+' =============================================
+
+ellipse "<<PK>>\nid" as BY_id
+ellipse "tanggal" as BY_tanggal
+ellipse "nominal" as BY_nominal
+ellipse "metode\n(Tunai/Transfer/QRIS)" as BY_metode
+ellipse "jenis\n(DP/Pelunasan/Lunas)" as BY_jenis
+ellipse "catatan" as BY_catatan
+ellipse "<<FK>>\npenjualanId" as BY_pjId
+
+BY_id -- PEMBAYARAN
+BY_tanggal -- PEMBAYARAN
+BY_nominal -- PEMBAYARAN
+BY_metode -- PEMBAYARAN
+BY_jenis -- PEMBAYARAN
+BY_catatan -- PEMBAYARAN
+BY_pjId -- PEMBAYARAN
+
+' =============================================
+' ATRIBUT — PEMBELIAN
+' =============================================
+
+ellipse "<<PK>>\nid" as PLI_id
+ellipse "nomorPembelian" as PLI_nomor
+ellipse "tanggal" as PLI_tanggal
+ellipse "total" as PLI_total
+ellipse "statusPembayaran\n(Lunas/Belum)" as PLI_status
+
+PLI_id -- PEMBELIAN
+PLI_nomor -- PEMBELIAN
+PLI_tanggal -- PEMBELIAN
+PLI_total -- PEMBELIAN
+PLI_status -- PEMBELIAN
+
+' =============================================
+' ATRIBUT — DETAIL PEMBELIAN (Weak Entity)
+' =============================================
+
+ellipse "<<PFK>>\npembelianId" as DP_pbId
+ellipse "<<PFK>>\nmodelId" as DP_mdId
+ellipse "modelNama" as DP_nama
+ellipse "warna" as DP_warna
+ellipse "kuantitas" as DP_qty
+ellipse "hargaBeliSatuan" as DP_harga
+ellipse "subtotal" as DP_subtotal
+
+DP_pbId -- DETAILPEMBELIAN
+DP_mdId -- DETAILPEMBELIAN
+DP_nama -- DETAILPEMBELIAN
+DP_warna -- DETAILPEMBELIAN
+DP_qty -- DETAILPEMBELIAN
+DP_harga -- DETAILPEMBELIAN
+DP_subtotal -- DETAILPEMBELIAN
+
+' =============================================
+' ATRIBUT — PENYESUAIAN STOK
+' =============================================
+
+ellipse "<<PK>>\nid" as PS_id
+ellipse "nomorPenyesuaian" as PS_nomor
+ellipse "tanggal" as PS_tanggal
+ellipse "jenis\n(Retur/Cacat/Opname)" as PS_jenis
+ellipse "arah\n(Masuk/Keluar)" as PS_arah
+ellipse "kuantitas" as PS_qty
+ellipse "alasan" as PS_alasan
+ellipse "petugas" as PS_petugas
+
+PS_id -- PENYESUAIAN
+PS_nomor -- PENYESUAIAN
+PS_tanggal -- PENYESUAIAN
+PS_jenis -- PENYESUAIAN
+PS_arah -- PENYESUAIAN
+PS_qty -- PENYESUAIAN
+PS_alasan -- PENYESUAIAN
+PS_petugas -- PENYESUAIAN
+
+' =============================================
+' ATRIBUT — PENGELUARAN
+' =============================================
+
+ellipse "<<PK>>\nid" as PE_id
+ellipse "nomorPengeluaran" as PE_nomor
+ellipse "tanggal" as PE_tanggal
+ellipse "kategori" as PE_kategori
+ellipse "keterangan" as PE_ket
+ellipse "nominal" as PE_nominal
+ellipse "caraBayar" as PE_cara
+ellipse "isBahanPackingMemo" as PE_packing
+
+PE_id -- PENGELUARAN
+PE_nomor -- PENGELUARAN
+PE_tanggal -- PENGELUARAN
+PE_kategori -- PENGELUARAN
+PE_ket -- PENGELUARAN
+PE_nominal -- PENGELUARAN
+PE_cara -- PENGELUARAN
+PE_packing -- PENGELUARAN
+
+' =============================================
+' ATRIBUT — PARAMETER BIAYA
+' =============================================
+
+ellipse "<<PK>>\nid" as PAR_id
+ellipse "persenAdminShopee" as PAR_admin
+ellipse "biayaPlatformShopee" as PAR_platform
+ellipse "estimasiPackingCOD" as PAR_cod
+ellipse "estimasiPackingShopee" as PAR_shopee
+ellipse "tanggalMulaiBerlaku" as PAR_tanggal
+ellipse "aktif" as PAR_aktif
+
+PAR_id -- PARAMETER
+PAR_admin -- PARAMETER
+PAR_platform -- PARAMETER
+PAR_cod -- PARAMETER
+PAR_shopee -- PARAMETER
+PAR_tanggal -- PARAMETER
+PAR_aktif -- PARAMETER
+
+' =============================================
+' ATRIBUT — LOG AKTIVITAS
+' =============================================
+
+ellipse "<<PK>>\nid" as LA_id
+ellipse "waktu" as LA_waktu
+ellipse "penggunaNama" as LA_nama
+ellipse "role" as LA_role
+ellipse "aksi" as LA_aksi
+ellipse "objek" as LA_objek
+ellipse "detail" as LA_detail
+
+LA_id -- LOG
+LA_waktu -- LOG
+LA_nama -- LOG
+LA_role -- LOG
+LA_aksi -- LOG
+LA_objek -- LOG
+LA_detail -- LOG
+
+' =============================================
+' RELASI ANTAR ENTITAS
+' =============================================
+
+USER "1" -- R_MELAKUKAN
+R_MELAKUKAN -- "N" PENJUALAN : ""
+
+USER "1" -- R_MENCATAT
+R_MENCATAT -- "N" LOG : ""
+
+PEMBELI "1" -- R_MEMBELI
+R_MEMBELI -- "N" PENJUALAN : ""
+
+PENJUALAN "1" -- R_MENERIMA
+R_MENERIMA -- "N" PEMBAYARAN : ""
+
+PENJUALAN "1" -- R_MEMILIKI_D_JUAL
+R_MEMILIKI_D_JUAL -- "N" DETAILPENJUALAN : ""
+
+PEMBELIAN "1" -- R_MEMUAT_D_BELI
+R_MEMUAT_D_BELI -- "N" DETAILPEMBELIAN : ""
+
+PEMASOK "1" -- R_MENYUPLAI
+R_MENYUPLAI -- "N" PEMBELIAN : ""
+
+MODELTAS "1" -- R_TERCATAT_JUAL
+R_TERCATAT_JUAL -- "N" DETAILPENJUALAN : ""
+
+MODELTAS "1" -- R_TERCATAT_BELI
+R_TERCATAT_BELI -- "N" DETAILPEMBELIAN : ""
+
+MODELTAS "1" -- R_MENGALAMI
+R_MENGALAMI -- "N" PENYESUAIAN : ""
+
+PARAMETER "1" -- R_PARAMETER
+R_PARAMETER -- "N" PENJUALAN : ""
+
+USER "1" -- R_LOG
+R_LOG -- "N" LOG : ""
+
+@enduml
